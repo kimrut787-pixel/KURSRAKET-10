@@ -18,7 +18,7 @@ def series(symbol, key):
     with urlopen(req, timeout=7) as f:
         data = json.loads(f.read(150000))
     if data.get('status') == 'error' or not isinstance(data.get('values'), list):
-        raise ValueError(str(data.get('message', 'No historical data'))[:180])
+        raise ValueError('Market provider returned no historical data')
     return {row['datetime'][:10]: row for row in data['values']}, data.get('meta', {})
 
 def compute(symbol, benchmark, key):
@@ -71,6 +71,6 @@ class handler(BaseHTTPRequestHandler):
         except (URLError, TimeoutError):
             self.respond(504, {'code': 'UPSTREAM_TIMEOUT', 'error': 'Data provider timed out'})
         except (ValueError, KeyError, TypeError) as exc:
-            self.respond(422, {'code': 'DATA_UNAVAILABLE', 'error': str(exc)[:240]})
+            self.respond(422, {'code': 'DATA_UNAVAILABLE', 'error': 'Historical data unavailable or invalid'})
         except Exception:
             self.respond(500, {'code': 'INTERNAL_ERROR', 'error': 'Analysis failed'})
