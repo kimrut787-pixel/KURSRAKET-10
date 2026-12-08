@@ -37,3 +37,19 @@ Det finns **ingen** live-marknadsdata, verifierad backtest, integrerad nyhetsfee
 3. Bygg backtest med walk-forward-utvärdering och kostnader/slippage
 4. Koppla autentiserad dataleverantör och mobilfrontend
 5. Konfigurera molnbygge av Android-APK
+
+## Live-ready research API (v0.2)
+
+The web UI calls `/api/analyze?market=US&symbol=AAPL&benchmark=SPY`.
+The Vercel Python API fetches **daily historical OHLCV bars** from Twelve Data, aligns observations against a benchmark, then runs the deterministic engine. Data are **not streaming real-time quotes** and may be delayed or incomplete; output includes latest date and UTC retrieval timestamp. A missing API key or market-data error returns an explicit error and **no fake signal**.
+
+To activate, create a Twelve Data account and add the secret `TWELVE_DATA_API_KEY` under **Vercel → project `kursen` → Settings → Environment Variables** for Production and Preview. Redeploy after setting it. Never paste the API key into chat or put it in this public GitHub repository. Provider coverage, market availability, API quotas and data licensing depend on the plan; Swedish instruments may need separate entitlement. `EWD` is an ETF proxy, **not OMXS30**. The app does not stream prices, place orders, trade, or offer predictive confidence. Do not rely on it for real capital before rigorous evaluation.
+
+### Research validation before use
+
+- Exchange/time-zone mapping, stale data and split-adjusted price handling
+- Walk-forward backtests including delistings, survivorship bias, spread, slippage and costs
+- Out-of-sample precision, recall and false-breakout performance
+- Benchmarks per exchange; no fabricated news intelligence
+- Authentication, rate limiting, caching and budget monitoring before public launch
+- Independent monitoring of upstream error rates and API usage
