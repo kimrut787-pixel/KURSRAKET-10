@@ -5,6 +5,7 @@ import csv
 import json
 from collections import defaultdict
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from statistics import mean, pstdev
 
@@ -48,6 +49,12 @@ def analyze(symbol: str, bars: list[dict]) -> dict:
     avgvol = mean(b['volume'] for b in prev)
     volume_ratio = latest['volume'] / avgvol
     distance = latest['close'] / resistance - 1
+    # Compare prices at the two inclusive boundaries. For example,
+    # 11 / 10 - 1 is slightly larger than 0.10 in binary floating point.
+    close_price = Decimal(str(latest['close']))
+    level = Decimal(str(resistance))
+    within_watch = close_price >= level * Decimal('0.95')
+    too_late = close_price > level * Decimal('1.10')
     tests = sum(abs(b['high'] / resistance - 1) <= 0.015 for b in prev)
     stock_return = latest['close'] / bars[-21]['close'] - 1
     index_return = latest['index_close'] / bars[-21]['index_close'] - 1
@@ -71,17 +78,17 @@ def analyze(symbol: str, bars: list[dict]) -> dict:
     score += 20 if volume_ratio >= 1.5 else (10 if volume_ratio >= 1.15 else 0)
     score += 20 if relative_strength > 0.02 else (10 if relative_strength > 0 else 0)
     score += 15 if volatility < 0.04 else (5 if volatility < 0.07 else 0)
-    score += 15 if -0.05 <= distance <= 0.10 else 0
+    score += 15 if within_watch and not too_late else 0
     score += 10 if result['metrics']['news_event_flag'] else 0
     result['setup_score'] = score
     result['risk_level'] = 'HIGH' if volatility > 0.06 or volume_ratio < 0.7 else ('MEDIUM' if volatility > 0.035 else 'LOW')
-    if distance > 0.10:
+    if too_late:
         result['signal'] = 'TOO_LATE'
         result['reasons'].append('Close is more than 10% above prior resistance')
     elif distance > 0 and volume_ratio >= 1.5 and relative_strength > 0:
         result['signal'] = 'BREAKOUT'
         result['reasons'].append('Close broke resistance with >=1.5x volume and positive relative strength')
-    elif -0.05 <= distance <= 0:
+    elif within_watch and distance <= 0:
         result['signal'] = 'WATCH'
         result['reasons'].append('Close is within 5% below resistance; breakout not confirmed')
     else:

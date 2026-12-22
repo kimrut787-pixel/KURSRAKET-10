@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1116">
+  <meta name="robots" content="noindex">
+  <title>Aktiebot · Kursraket 10</title>
+  <link rel="icon" type="image/svg+xml" href="/bot-icon.svg">
+  <link rel="stylesheet" href="/bot.css">
+  <script defer src="/bot.js"></script>
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M5 9a7.5 7.5 0 0 1 14.5 0M19 15a7.5 7.5 0 0 1-14.5 0"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6C12 12.5 12 13 12 14m0 3h.01"/></symbol>
+  <symbol id="edit" viewBox="0 0 24 24"><path d="M14 5l5 5M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16z"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h6"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M18 10a6 6 0 0 0-12 0c0 6-2 6-2 7h16c0-1-2-1-2-7M10 20q2 2 4 0"/></symbol>
+  <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+</svg>
+<header>
+  <div class="frame navigation">
+    <a class="brand" href="/bot"><img src="/bot-icon.svg" alt="" width="34" height="34">Kursraket <span>10</span></a>
+    <nav aria-label="Huvudmeny">
+      <a aria-current="page" href="/bot">Aktiebot</a>
+      <a href="/">Enskild analys</a>
+      <a href="/avanza.html">Avanza-lista</a>
+    </nav>
+    <button id="guide" class="quiet"><svg><use href="#help"/></svg> Så funkar det</button>
+  </div>
+</header>
+<main class="frame">
+  <noscript>Slå på JavaScript för att använda aktieboten.</noscript>
+  <div class="toolbar">
+    <div>
+      <h1 id="page-title">Min bevakning</h1>
+      <div class="subtitle"><span id="mode">Dagsdata</span><span class="dot">·</span><span id="status" role="status">Förbereder listan</span></div>
+    </div>
+    <div class="actions">
+      <button id="return" hidden><svg><use href="#back"/></svg>Till bevakning</button>
+      <button id="import"><svg><use href="#file"/></svg>CSV</button>
+      <button id="scan"><svg><use href="#refresh"/></svg>Skanna nu</button>
+      <button id="open-add" class="primary"><svg><use href="#plus"/></svg>Lägg till</button>
+    </div>
+  </div>
+  <p id="warning" class="warning" role="alert" hidden></p>
+  <section class="layout" aria-label="Marknadsöversikt">
+    <div class="column">
+      <section class="panel watch">
+        <div class="panel-head"><h2 id="list-title">Aktier</h2><span class="count" id="amount"></span>
+          <button class="quiet trailing" id="edit-list"><svg><use href="#edit"/></svg><span>Ändra</span></button>
+        </div>
+        <div id="rows"></div>
+        <button id="add-inline" class="link"><svg><use href="#plus"/></svg>Lägg till aktie</button>
+      </section>
+      <section id="controls" class="panel">
+        <div class="control"><svg><use href="#clock"/></svg><label for="auto">Automatisk bevakning<small>Varje timme när fliken är synlig.</small></label>
+          <input type="checkbox" class="switch" id="auto" role="switch" checked></div>
+        <div class="control"><svg><use href="#bell"/></svg><label for="alerts">Aviseringar<small id="alert-info">Vid ändrad signal i den här fliken.</small></label>
+          <input type="checkbox" class="switch" id="alerts" role="switch"></div>
+      </section>
+    </div>
+    <article class="panel detail" id="detail" tabindex="-1" aria-label="Vald aktie">
+      <div id="unavailable" class="empty"></div>
+      <div id="analysis" hidden>
+        <div class="instrument">
+          <div class="avatar" id="logo"></div>
+          <div><h2 id="symbol"></h2><span id="instrument-meta"></span></div>
+          <span id="badge" class="badge"></span>
+        </div>
+        <div class="reason"><svg><use href="#pulse"/></svg><div id="reason"></div></div>
+        <dl class="metrics">
+          <div><dt>Avstånd<span>¹</span></dt><dd id="distance"></dd></div>
+          <div><dt>Volymkvot</dt><dd id="volume"></dd></div>
+          <div><dt>Relativ styrka</dt><dd id="strength"></dd></div>
+        </dl>
+        <section class="plot">
+          <div class="chart-head"><div><h3 id="chart-name">Relativ styrka</h3><span id="readout"></span></div>
+            <div class="period" role="group" aria-label="Antal handelsdagar">
+              <button data-period="10" aria-pressed="false">10 d</button><button data-period="30" aria-pressed="true">30 d</button>
+            </div>
+          </div>
+          <div id="chart" role="img" tabindex="0" aria-label="Relativ styrka över tid"></div>
+        </section>
+        <details id="levels"><summary>Risk och beräkning</summary><p id="risk"></p><p id="basis"></p></details>
+        <div class="data-note"><span id="source"></span><span>¹ Avstånd från tidigare 20 dagars högsta kurs.</span></div>
+      </div>
+    </article>
+  </section>
+  <section class="panel history" id="history">
+    <div class="panel-head"><h2>Signalhistorik</h2><span id="log-count" class="count">0</span>
+      <button id="show-log" class="quiet trailing" hidden>Visa alla</button></div>
+    <div id="events"></div>
+  </section>
+  <footer><span>Endast analys. Boten kan aldrig lägga order.</span><span>Historiska dagsdata kan vara fördröjda. Kontrollera alltid datumet.</span></footer>
+</main>
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form id="add-form">
+    <div class="dialog-head"><h2 id="add-title">Lägg till aktie</h2><button class="quiet" type="button" data-close aria-label="Stäng"><svg><use href="#close"/></svg></button></div>
+    <label>Marknad<select id="market"><option value="US">USA</option><option value="SE">Nasdaq Stockholm</option></select></label>
+    <label>Aktiesymbol<input id="ticker" type="text" maxlength="18" autocapitalize="characters" autocomplete="off" placeholder="Till exempel MSFT" required></label>
+    <p id="market-info"></p><p id="add-error" class="error" role="alert"></p>
+    <button class="primary wide" type="submit">Lägg till och skanna</button>
+  </form>
+</dialog>
+<dialog id="csv-dialog" aria-labelledby="csv-title">
+  <form id="csv-form">
+    <div class="dialog-head"><h2 id="csv-title">Analysera egen CSV</h2><button type="button" class="quiet" data-close aria-label="Stäng"><svg><use href="#close"/></svg></button></div>
+    <p>Välj en fil med minst 30 avslutade handelsdagar per aktie. Använd samma jämförelseindex för hela serien. Datum skrivs ÅÅÅÅ-MM-DD.</p>
+    <label>Marknad<select id="csv-market"><option value="SE">Sverige</option><option value="US">USA</option></select></label>
+    <label>CSV-fil<input id="upload" type="file" accept=".csv,text/csv" required></label>
+    <p>Komma eller semikolon som avgränsare. Max 200 kB, åtta aktier och 500 rader per aktie.</p>
+    <code>symbol,date,open,high,low,close,volume,index_close</code>
+    <a download="kursraket-mall.csv" href="data:text/csv;charset=utf-8,symbol,date,open,high,low,close,volume,index_close%0A">Hämta tom CSV-mall</a>
+    <p>Filen skickas till botens server för beräkning. Boten sparar inte filen. Importen visas separat och ger inga aviseringar. Ta bort personuppgifter före uppladdning.</p>
+    <p class="error" id="csv-error" role="alert"></p>
+    <button class="primary wide" id="read-csv" type="submit">Analysera filen</button>
+  </form>
+</dialog>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <div class="dialog-head"><h2 id="help-title">Så funkar aktieboten</h2><button class="quiet" data-close aria-label="Stäng"><svg><use href="#close"/></svg></button></div>
+  <p>Välj en aktie för att se varför den fått sin signal. Ändra listan med <b>Lägg till</b> eller <b>Ändra</b>. Listan och de 50 senaste signalerna sparas i den här webbläsaren.</p>
+  <h3>Regler för signaler</h3>
+  <dl class="definitions">
+    <dt>Utbrott</dt><dd>Aktien stängde över de 20 föregående dagarnas högsta kurs, med minst 1,5 gånger snittvolymen och positiv relativ styrka.</dd>
+    <dt>Nära utbrott</dt><dd>Stängningen ligger på eller högst 5 % under motståndet.</dd>
+    <dt>För sent</dt><dd>Stängningen överstiger motståndet med mer än 10 %.</dd>
+    <dt>Återfall</dt><dd>Aktien stängde på eller under utbrottsnivån dagen efter ett bekräftat utbrott.</dd>
+    <dt>Avvakta</dt><dd>Övriga lägen. Reglerna för ett utbrott är inte uppfyllda.</dd>
+  </dl>
+  <h3>Datakällor och begränsningar</h3>
+  <p>USA använder Market History och jämför med SPY, eller QQQ om du väljer SPY. Amerikanska serier är ojusterade. Split och utdelningar kan påverka signalerna. Stockholm kräver tillgång till Twelve Data eller egen CSV. EWD är en USA-handlad Sverigefond i dollar. Handelstider och valuta kan påverka jämförelsen.</p>
+  <p>Endast tidigare handelsdagar räknas. Automatisk bevakning kräver en synlig flik. Boten återanvänder hämtade serier i upp till 15 minuter och stoppar nätbaserade signaler om senaste datum är äldre än fyra kalenderdagar.</p>
+  <p>Reglerna är inte testade för lönsamhet. Signalerna är underlag för egen analys. Inga order kan skickas.</p>
+</dialog>
+</body>
+</html>

@@ -9,3 +9,18 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -v
+  bot-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: node --check web/bot.js
+      - run: python -m pip install playwright==1.55.0
+      - run: CHROMIUM_PATH="$(command -v google-chrome)" python scripts/check_bot_ui.py

@@ -12,6 +12,14 @@
   ],
   "routes": [
     {
+      "src": "/api/bot",
+      "dest": "/api/bot.py"
+    },
+    {
+      "src": "/bot/?",
+      "dest": "/web/bot.html"
+    },
+    {
       "src": "/api/analyze",
       "dest": "/api/analyze.py"
     },
